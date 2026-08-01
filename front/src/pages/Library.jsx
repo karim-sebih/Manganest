@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getUserLibrary } from "../api/library.js";
 import { useNavigate } from "react-router";
 
-
 export default function Library() {
+    const { t } = useTranslation();
     const [library, setLibrary] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -25,15 +26,15 @@ export default function Library() {
     }, []);
 
     if (loading) {
-        return <div className="text-white p-10">Loading...</div>;
+        return <div className="text-white p-10">{t("library.loading")}</div>;
     }
 
     return (
         <div className="min-h-screen bg-[#0F172A] text-white p-10">
-            <h1 className="text-3xl font-bold mb-6">📚 Ma Library</h1>
+            <h1 className="text-3xl font-bold mb-6">📚 {t("library.title")}</h1>
 
             {library.length === 0 ? (
-                <p className="text-gray-400">Aucun manga ajouté</p>
+                <p className="text-gray-400">{t("library.empty")}</p>
             ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
                     {library.map((item) => (
@@ -41,7 +42,6 @@ export default function Library() {
                             key={item.id}
                             onClick={() => navigate(`/manga/${item.mangadex_id}`)}
                             className="bg-[#1E293B] rounded-xl p-3 hover:bg-[#334155] transition cursor-pointer hover:scale-105"
-
                         >
                             <img
                                 src={item.cover}
@@ -53,9 +53,7 @@ export default function Library() {
                                 {item.title}
                             </h2>
 
-                            <p className="text-xs text-blue-400 mt-1">
-                                {item.status}
-                            </p>
+                            <p className="text-xs text-blue-400 mt-1">{item.status}</p>
                         </div>
                     ))}
                 </div>

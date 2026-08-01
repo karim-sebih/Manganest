@@ -27,6 +27,11 @@ export default function Login() {
         },
         onSuccess: (response) => {
             localStorage.setItem("token", response.data?.token);
+            localStorage.setItem("role", response.data?.role);
+            localStorage.setItem("username", response.data?.username);
+            localStorage.setItem("userId", response.data?.id);
+            localStorage.setItem("email", response.data?.email);
+
             navigate("/");
 
         },

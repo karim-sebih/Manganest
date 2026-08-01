@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
-import { GetPendingManga, GetApprovedManga, ApproveManga, RejectManga, DeleteManga } from "../../api/adminmanga.js";
+import {
+    GetPendingManga,
+    GetApprovedManga,
+    ApproveManga,
+    RejectManga,
+    DeleteManga,
+} from "../../api/adminmanga.js";
 import { GetChaptersByManga } from "../../api/chapter.js";
 import { GetPagesByChapter } from "../../api/page.js";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 
 export default function AdminManga() {
+    const { t } = useTranslation();
+
     const [mangas, setMangas] = useState([]);
     const [filter, setFilter] = useState("pending");
     const [showModal, setShowModal] = useState(false);
@@ -12,7 +21,6 @@ export default function AdminManga() {
     const [previewModal, setPreviewModal] = useState(false);
     const [previewPages, setPreviewPages] = useState([]);
     const [previewMangaId, setPreviewMangaId] = useState(null);
-
 
     useEffect(() => {
         fetchMangas();
@@ -66,18 +74,16 @@ export default function AdminManga() {
             const chapters = await GetChaptersByManga(mangaId);
 
             if (!chapters || chapters.length === 0) {
-                alert("Aucun chapitre");
+                alert(t("adminManga.alertNoChapters"));
                 return;
             }
 
             const firstChapter = chapters[0];
-
             const pages = await GetPagesByChapter(firstChapter.id);
 
             setPreviewPages(pages);
             setPreviewMangaId(mangaId);
             setPreviewModal(true);
-
         } catch (err) {
             console.error(err);
         }
@@ -85,23 +91,27 @@ export default function AdminManga() {
 
     return (
         <div>
-            <h1 className="text-2xl font-bold mb-6"> Gestion des mangas</h1>
+            <h1 className="text-2xl font-bold mb-6">{t("adminManga.title")}</h1>
 
             <div className="flex gap-4 mb-6">
                 <button
                     onClick={() => setFilter("pending")}
-                    className={`px-4 py-2 rounded ${filter === "pending" ? "bg-yellow-500 text-white" : "bg-gray-200"
+                    className={`px-4 py-2 rounded ${filter === "pending"
+                            ? "bg-yellow-500 text-white"
+                            : "bg-gray-200"
                         }`}
                 >
-                    Pending
+                    {t("adminManga.filters.pending")}
                 </button>
 
                 <button
                     onClick={() => setFilter("approved")}
-                    className={`px-4 py-2 rounded ${filter === "approved" ? "bg-green-500 text-white" : "bg-gray-200"
+                    className={`px-4 py-2 rounded ${filter === "approved"
+                            ? "bg-green-500 text-white"
+                            : "bg-gray-200"
                         }`}
                 >
-                    Approved
+                    {t("adminManga.filters.approved")}
                 </button>
             </div>
 
@@ -121,7 +131,7 @@ export default function AdminManga() {
                             <div>
                                 <p className="font-bold">{manga.title}</p>
                                 <p className="text-sm text-gray-500">
-                                    Status: {manga.status}
+                                    {t("adminManga.statusLabel")}: {manga.status}
                                 </p>
                             </div>
                         </div>
@@ -132,6 +142,7 @@ export default function AdminManga() {
                                     <button
                                         onClick={() => openPreview(manga.id)}
                                         className="bg-blue-500 text-white px-3 py-1 rounded"
+                                        aria-label={t("adminManga.actions.preview")}
                                     >
                                         👁️
                                     </button>
@@ -139,6 +150,7 @@ export default function AdminManga() {
                                     <button
                                         onClick={() => handleApprove(manga.id)}
                                         className="bg-green-500 text-white px-3 py-1 rounded"
+                                        aria-label={t("adminManga.actions.approve")}
                                     >
                                         ✅
                                     </button>
@@ -146,6 +158,7 @@ export default function AdminManga() {
                                     <button
                                         onClick={() => handleReject(manga.id)}
                                         className="bg-red-500 text-white px-3 py-1 rounded"
+                                        aria-label={t("adminManga.actions.reject")}
                                     >
                                         ❌
                                     </button>
@@ -155,27 +168,29 @@ export default function AdminManga() {
                             <button
                                 onClick={() => openDeleteModal(manga.id)}
                                 className="bg-gray-800 text-white px-3 py-1 rounded"
+                                aria-label={t("adminManga.actions.delete")}
                             >
                                 🗑
                             </button>
-
                         </div>
                     </div>
                 ))}
 
                 {mangas.length === 0 && (
-                    <p className="text-gray-500">Aucun manga</p>
+                    <p className="text-gray-500">{t("adminManga.empty")}</p>
                 )}
             </div>
+
+            {/* DELETE MODAL */}
             {showModal && (
                 <div className="fixed inset-0 bg-black/30 flex items-center justify-center">
                     <div className="bg-white p-6 rounded-xl shadow-lg w-80">
                         <h2 className="text-lg font-bold mb-4">
-                            Confirmer la suppression
+                            {t("adminManga.deleteModal.title")}
                         </h2>
 
                         <p className="text-gray-600 mb-6">
-                            Tu es sûr de vouloir supprimer ce manga ?
+                            {t("adminManga.deleteModal.message")}
                         </p>
 
                         <div className="flex justify-end gap-3">
@@ -183,41 +198,44 @@ export default function AdminManga() {
                                 onClick={() => setShowModal(false)}
                                 className="px-4 py-2 bg-gray-300 rounded"
                             >
-                                Annuler
+                                {t("adminManga.deleteModal.cancel")}
                             </button>
 
                             <button
                                 onClick={confirmDelete}
                                 className="px-4 py-2 bg-red-500 text-white rounded"
                             >
-                                Supprimer
+                                {t("adminManga.deleteModal.confirm")}
                             </button>
                         </div>
                     </div>
-
                 </div>
             )}
+
+            {/* PREVIEW MODAL */}
             {previewModal && (
                 <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
                     <div className="bg-white w-[90%] max-w-3xl h-[90%] rounded-xl overflow-hidden flex flex-col">
-
                         {/* HEADER */}
                         <div className="p-4 border-b flex justify-between items-center">
-                            <h2 className="font-bold text-lg">Preview chapitre</h2>
+                            <h2 className="font-bold text-lg">
+                                {t("adminManga.previewModal.title")}
+                            </h2>
 
                             <button
                                 onClick={() => setPreviewModal(false)}
                                 className="text-red-500"
+                                aria-label={t("adminManga.previewModal.close")}
                             >
                                 ✖
                             </button>
                         </div>
 
-                        {/* CONTENT (pages scroll) */}
+                        {/* CONTENT */}
                         <div className="flex-1 overflow-y-auto bg-gray-100 p-4 space-y-4">
                             {previewPages.length === 0 && (
                                 <p className="text-center text-gray-500">
-                                    Aucune page
+                                    {t("adminManga.previewModal.noPages")}
                                 </p>
                             )}
 
@@ -233,8 +251,6 @@ export default function AdminManga() {
                         </div>
 
                         <div className="p-4 border-t flex justify-end gap-3">
-
-
                             <button
                                 onClick={async () => {
                                     await handleReject(previewMangaId);
@@ -242,7 +258,7 @@ export default function AdminManga() {
                                 }}
                                 className="px-4 py-2 bg-red-500 text-white rounded"
                             >
-                                Rejeter
+                                {t("adminManga.previewModal.reject")}
                             </button>
 
                             <button
@@ -252,13 +268,12 @@ export default function AdminManga() {
                                 }}
                                 className="px-4 py-2 bg-green-500 text-white rounded"
                             >
-                                Approuver
+                                {t("adminManga.previewModal.approve")}
                             </button>
                         </div>
                     </div>
                 </div>
             )}
-
         </div>
     );
 }

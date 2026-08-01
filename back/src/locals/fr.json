@@ -96,11 +96,201 @@
       "nsfw": "NSFW",
       "mature": "Mature"
     },
-    "dangerZone": {
-      "title": "Zone de danger",
-      "description": "Gérez les actions de votre compte.",
-      "deleteAccount": "Supprimer le compte",
-      "logout": "Se déconnecter"
+   "dangerZone": {
+      "deleteAccountModal": {
+        "title": "Supprimer le compte",
+        "description": "Cette action est irréversible. Toutes tes données seront définitivement supprimées.",
+        "cancel": "Annuler",
+        "confirm": "Supprimer"
+      }
     }
+  },
+   "profile": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "notFound": "Profil non trouvé",
+    "title": "Mon Profil",
+    "subtitle": "Gère tes informations personnelles",
+    "editButton": "Modifier",
+    "usernameLabel": "Username",
+    "emailLabel": "Email",
+    "saveButton": "Sauvegarder",
+    "saving": "Sauvegarde...",
+    "cancelButton": "Annuler",
+    "becomeCreatorButton": "Devenir créateur"
+  },
+  "navbar": {
+    "searchPlaceholder": "Rechercher...",
+    "advancedSearch": "Recherche avancée",
+    "searchLoading": "Chargement...",
+    "noResultsPrefix": "Aucun résultat pour",
+    "noNotifications": "Aucune notification",
+    "chapterPrefix": "Chapitre",
+    "account": "Mon compte",
+    "profile": "Profil",
+    "library": "Bibliothèque",
+    "settings": "Paramètres",
+    "logout": "Déconnexion",
+    "login": "Se connecter"
+  },
+    "chapterLayout": {
+    "loading": "Chargement...",
+    "back": "← Retour",
+    "chapter": "Chapitre",
+    "chapters": "Chapitres",
+    "prev": "⬅",
+    "next": "➡"
+  },
+  "adminLayout": {
+    "sidebarTitle": "Admin Panel",
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "mangas": "Mangas",
+      "cms": "CMS"
+    },
+    "backHome": "Revenir à l'accueil",
+    "headerTitle": "Admin"
+  },
+  "carousel":{
+        "noContent": "Aucun contenu"
+  },
+    "readerPagination": {
+    "prev": "Précédent",
+    "next": "Suivant"
+  },
+   "readerLayout": {
+    "loading": "Chargement...",
+    "back": "Retour",
+    "chapterLabel": "Chapitre",
+    "chaptersTitle": "Chapitres",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+    "adminManga": {
+    "title": "Gestion des mangas",
+    "filters": {
+      "pending": "Pending",
+      "approved": "Approved"
+    },
+    "statusLabel": "Statut",
+    "empty": "Aucun manga",
+
+    "actions": {
+      "preview": "Prévisualiser",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "delete": "Supprimer"
+    },
+
+    "alertNoChapters": "Aucun chapitre",
+
+    "deleteModal": {
+      "title": "Confirmer la suppression",
+      "message": "Tu es sûr de vouloir supprimer ce manga ?",
+      "cancel": "Annuler",
+      "confirm": "Supprimer"
+    },
+
+    "previewModal": {
+      "title": "Preview chapitre",
+      "close": "Fermer",
+      "noPages": "Aucune page",
+      "reject": "Rejeter",
+      "approve": "Approuver"
+    }
+  },
+   "adminUser": {
+    "title": "Gestion des users",
+    "searchPlaceholder": "Rechercher...",
+    "noUserFound": "Aucun utilisateur trouvé",
+    "createButton": "+ Créer user",
+    "editAction": "Modifier",
+    "deleteAction": "Supprimer",
+
+    "modal": {
+      "createTitle": "Créer utilisateur",
+      "editTitle": "Modifier utilisateur",
+      "deleteTitle": "Confirmer suppression",
+      "createConfirm": "Créer",
+      "editConfirm": "Modifier",
+      "cancel": "Annuler",
+      "deleteConfirm": "Supprimer",
+      "deleteMessage": "Supprimer {{username}} ?"
+    },
+
+    "form": {
+      "username": "Username",
+      "email": "Email",
+      "password": "Password"
+    },
+
+    "roles": {
+      "viewer": "viewer",
+      "admin": "admin"
+    }
+  },
+    "creatorChapter": {
+    "createTitle": "Créer un chapitre",
+    "chapterTitlePlaceholder": "Titre du chapitre",
+    "chapterNumberPlaceholder": "Numéro du chapitre",
+    "createButton": "Créer",
+    "creating": "Création..."
+  },
+   "creatorManga": {
+    "createTitle": "Créer un manga",
+    "titlePlaceholder": "Titre",
+    "descriptionPlaceholder": "Description",
+    "coverLabel": "Cover",
+    "firstChapterTitle": "Premier chapitre",
+    "chapterTitlePlaceholder": "Titre du chapitre",
+    "pagesLabel": "Pages du chapitre",
+    "createButton": "Créer",
+    "creating": "Création..."
+  },
+    "creatorDashboard": {
+    "loading": "Chargement...",
+    "title": "Dashboard Creator {{username}}",
+    "mangaListTitle": "Liste des mangas",
+    "addManga": "Ajouter un manga",
+    "noMangas": "Aucun manga créé",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "chaptersListTitle": "Liste des chapitres",
+    "addChapter": "Ajouter un chapitre",
+    "mustBeApproved": "Ton manga doit être approuvé pour ajouter des chapitres",
+    "selectManga": "Sélectionne un manga",
+    "noChapters": "Aucun chapitre",
+    "chapterLabel": "Chapitre {{number}}",
+    "editModalTitle": "Modifier le manga",
+    "titlePlaceholder": "Titre",
+    "descriptionPlaceholder": "Description",
+    "cancel": "Annuler",
+    "save": "Sauvegarder"
+  },
+    "creatorRules": {
+    "title": "Règles de publication",
+    "intro": "Avant de publier du contenu sur la plateforme, merci de prendre connaissance des règles suivantes. Elles permettent de garantir un environnement sain, légal et respectueux pour tous les utilisateurs.",
+    "rules": {
+      "1": "Pas de contenu illégal (violence extrême, contenu interdit, etc.)",
+      "2": "Pas de plagiat : vous devez posséder les droits sur vos créations",
+      "3": "Respect des autres créateurs et des lecteurs",
+      "4": "Pas de spam ou de contenu trompeur",
+      "5": "Respect des guidelines de la plateforme"
+    },
+    "notice": "En cliquant sur \"J'accepte\", vous confirmez avoir lu et accepté ces règles. Tout contenu ne respectant pas ces conditions pourra être supprimé sans préavis.",
+    "acceptButton": "J'accepte"
+  },
+    "library": {
+    "loading": "Chargement...",
+    "title": "Ma Library",
+    "empty": "Aucun manga ajouté"
+  },
+   "adminDashboard": {
+    "title": "Dashboard",
+    "users": "Utilisateurs",
+    "selfPublished": "Self-Published",
+    "pending": "En attente"
   }
+
 }

@@ -1,8 +1,11 @@
 import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { GetChaptersByManga } from "../api/chapter";
 
 export default function Layout() {
+    const { t } = useTranslation();
+
     const location = useLocation();
     const navigate = useNavigate();
     const { id } = useParams();
@@ -19,7 +22,7 @@ export default function Layout() {
         document.body.style.overflow = openSidebar ? "hidden" : "auto";
     }, [openSidebar]);
 
-    //  fetch si besoin
+    // fetch si besoin
     useEffect(() => {
         if (chapters) return;
 
@@ -31,7 +34,6 @@ export default function Layout() {
 
                 const data = await GetChaptersByManga(mangaId);
                 setChapters(data);
-
             } catch (err) {
                 console.error(err);
             } finally {
@@ -42,7 +44,7 @@ export default function Layout() {
         fetchData();
     }, [mangaId, chapters]);
 
-    //  CALCUL DYNAMIQUE 
+    // CALCUL DYNAMIQUE
     const currentIndex = useMemo(() => {
         if (!chapters) return 0;
         const index = chapters.findIndex((c) => c.id == id);
@@ -56,32 +58,27 @@ export default function Layout() {
     if (loading || !chapters) {
         return (
             <div className="text-white flex items-center justify-center h-screen">
-                Chargement...
+                {t("readerLayout.loading")}
             </div>
         );
     }
 
     return (
         <div className="bg-black min-h-screen text-white">
-
-            {/*  NAVBAR */}
+            {/* NAVBAR */}
             <div className="fixed top-0 left-0 right-0 bg-[#0F172A] p-4 flex justify-between items-center z-30">
-
-                <button onClick={() => navigate(`/self/${mangaId}`)
-                }>
-                    ← Retour
+                <button onClick={() => navigate(`/self/${mangaId}`)}>
+                    ← {t("readerLayout.back")}
                 </button>
 
                 <span>
-                    Chapitre {currentChapter?.chapter_number ?? "?"}
+                    {t("readerLayout.chapterLabel")} {currentChapter?.chapter_number ?? "?"}
                 </span>
 
-                <button onClick={() => setOpenSidebar(!openSidebar)}>
-                    ☰
-                </button>
+                <button onClick={() => setOpenSidebar(!openSidebar)}>☰</button>
             </div>
 
-            {/*  OVERLAY */}
+            {/* OVERLAY */}
             {openSidebar && (
                 <div
                     className="fixed inset-0 bg-black/50 z-40"
@@ -89,28 +86,28 @@ export default function Layout() {
                 />
             )}
 
-            {/*  SIDEBAR */}
+            {/* SIDEBAR */}
             <div
                 className={`fixed top-0 right-0 h-full w-64 bg-[#020617] z-50 transform transition-transform duration-300
-                ${openSidebar ? "translate-x-0" : "translate-x-full"}`}
+          ${openSidebar ? "translate-x-0" : "translate-x-full"}`}
             >
                 <div className="p-4 pt-20">
-
                     <div className="flex justify-between mb-4">
-                        <h2>Chapitres</h2>
+                        <h2>{t("readerLayout.chaptersTitle")}</h2>
                         <button onClick={() => setOpenSidebar(false)}>✕</button>
                     </div>
 
-                    {/*  NAV */}
+                    {/* NAV */}
                     <div className="flex justify-between mb-4">
                         <button
                             disabled={!prevChapter}
                             onClick={() => {
                                 navigate(`/reader/${prevChapter.id}`, {
-                                    state: { mangaId, chapters }
+                                    state: { mangaId, chapters },
                                 });
                                 setOpenSidebar(false);
                             }}
+                            aria-label={t("readerLayout.previous")}
                         >
                             ⬅
                         </button>
@@ -119,16 +116,17 @@ export default function Layout() {
                             disabled={!nextChapter}
                             onClick={() => {
                                 navigate(`/reader/${nextChapter.id}`, {
-                                    state: { mangaId, chapters }
+                                    state: { mangaId, chapters },
                                 });
                                 setOpenSidebar(false);
                             }}
+                            aria-label={t("readerLayout.next")}
                         >
                             ➡
                         </button>
                     </div>
 
-                    {/*  LIST */}
+                    {/* LIST */}
                     <div className="overflow-y-auto max-h-[70vh] space-y-2">
                         {chapters.map((chap) => {
                             const isActive = chap.id == id;
@@ -138,27 +136,23 @@ export default function Layout() {
                                     key={chap.id}
                                     onClick={() => {
                                         navigate(`/reader/${chap.id}`, {
-                                            state: { mangaId, chapters }
+                                            state: { mangaId, chapters },
                                         });
                                         setOpenSidebar(false);
                                     }}
-                                    className={`p-2 rounded cursor-pointer ${isActive
-                                        ? "bg-blue-500"
-                                        : "hover:bg-gray-700"
+                                    className={`p-2 rounded cursor-pointer ${isActive ? "bg-blue-500" : "hover:bg-gray-700"
                                         }`}
                                 >
-                                    Chapitre {chap.chapter_number}
+                                    {t("readerLayout.chapterLabel")} {chap.chapter_number}
                                 </div>
                             );
                         })}
                     </div>
-
                 </div>
             </div>
 
             <div className="pt-16">
                 <Outlet context={{ prevChapter, nextChapter, mangaId, chapters }} />
-
             </div>
         </div>
     );

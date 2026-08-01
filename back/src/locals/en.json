@@ -97,11 +97,200 @@
       "mature": "Mature"
     },
     "dangerZone": {
-      "title": "Danger Zone",
-      "description": "Manage your account actions.",
-      "deleteAccount": "Delete account",
-      "logout": "Logout"
+      "deleteAccountModal": {
+        "title": "Delete account",
+        "description": "This action cannot be undone. All your data will be permanently deleted.",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      }
     }
+  },
+    "profile": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "notFound": "Profile not found",
+    "title": "My Profile",
+    "subtitle": "Manage your personal information",
+    "editButton": "Edit",
+    "usernameLabel": "Username",
+    "emailLabel": "Email",
+    "saveButton": "Save",
+    "saving": "Saving...",
+    "cancelButton": "Cancel",
+    "becomeCreatorButton": "Become a creator"
+  },
+   "navbar": {
+    "searchPlaceholder": "Search...",
+    "advancedSearch": "Advanced search",
+    "searchLoading": "Loading...",
+    "noResultsPrefix": "No results for",
+    "noNotifications": "No notifications",
+    "chapterPrefix": "Chapter",
+    "account": "Account",
+    "profile": "Profile",
+    "library": "Library",
+    "settings": "Settings",
+    "logout": "Logout",
+    "login": "Log in"
+  },
+  "chapterLayout": {
+    "loading": "Loading...",
+    "back": "← Back",
+    "chapter": "Chapter",
+    "chapters": "Chapters",
+    "prev": "⬅",
+    "next": "➡"
+  },
+   "adminLayout": {
+    "sidebarTitle": "Admin Panel",
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "mangas": "Mangas",
+      "cms": "CMS"
+    },
+    "backHome": "Back to home",
+    "headerTitle": "Admin"
+  },
+  "carousel": {
+    "noData": "No data available"
+  },
+    "readerPagination": {
+    "prev": "Previous",
+    "next": "Next"
+  },
+   "readerLayout": {
+    "loading": "Loading...",
+    "back": "Back",
+    "chapterLabel": "Chapter",
+    "chaptersTitle": "Chapters",
+    "previous": "Previous",
+    "next": "Next"
+  },
+    "adminManga": {
+    "title": "Manage mangas",
+    "filters": {
+      "pending": "Pending",
+      "approved": "Approved"
+    },
+    "statusLabel": "Status",
+    "empty": "No manga",
+
+    "actions": {
+      "preview": "Preview",
+      "approve": "Approve",
+      "reject": "Reject",
+      "delete": "Delete"
+    },
+
+    "alertNoChapters": "No chapters",
+
+    "deleteModal": {
+      "title": "Confirm deletion",
+      "message": "Are you sure you want to delete this manga?",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+
+    "previewModal": {
+      "title": "Chapter preview",
+      "close": "Close",
+      "noPages": "No pages",
+      "reject": "Reject",
+      "approve": "Approve"
+    }
+  },
+    "adminUser": {
+    "title": "User management",
+    "searchPlaceholder": "Search...",
+    "noUserFound": "No user found",
+    "createButton": "+ Create user",
+    "editAction": "Edit",
+    "deleteAction": "Delete",
+
+    "modal": {
+      "createTitle": "Create user",
+      "editTitle": "Edit user",
+      "deleteTitle": "Confirm deletion",
+      "createConfirm": "Create",
+      "editConfirm": "Update",
+      "cancel": "Cancel",
+      "deleteConfirm": "Delete",
+      "deleteMessage": "Delete {{username}} ?"
+    },
+
+    "form": {
+      "username": "Username",
+      "email": "Email",
+      "password": "Password"
+    },
+
+    "roles": {
+      "viewer": "viewer",
+      "admin": "admin"
+    }
+  },
+    "creatorChapter": {
+    "createTitle": "Create a chapter",
+    "chapterTitlePlaceholder": "Chapter title",
+    "chapterNumberPlaceholder": "Chapter number",
+    "createButton": "Create",
+    "creating": "Creating..."
+  },
+  "creatorManga": {
+    "createTitle": "Create a manga",
+    "titlePlaceholder": "Title",
+    "descriptionPlaceholder": "Description",
+    "coverLabel": "Cover",
+    "firstChapterTitle": "First chapter",
+    "chapterTitlePlaceholder": "Chapter title",
+    "pagesLabel": "Chapter pages",
+    "createButton": "Create",
+    "creating": "Creating..."
+  },
+    "creatorDashboard": {
+    "loading": "Loading...",
+    "title": "Creator Dashboard {{username}}",
+    "mangaListTitle": "Manga list",
+    "addManga": "Add a manga",
+    "noMangas": "No manga created",
+    "edit": "Edit",
+    "delete": "Delete",
+    "chaptersListTitle": "Chapters list",
+    "addChapter": "Add a chapter",
+    "mustBeApproved": "Your manga must be approved to add chapters",
+    "selectManga": "Select a manga",
+    "noChapters": "No chapters",
+    "chapterLabel": "Chapter {{number}}",
+    "editModalTitle": "Edit manga",
+    "titlePlaceholder": "Title",
+    "descriptionPlaceholder": "Description",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "creatorRules": {
+    "title": "Publishing Rules",
+    "intro": "Before publishing content on the platform, please read the following rules. They help ensure a healthy, legal, and respectful environment for all users.",
+    "rules": {
+      "1": "No illegal content (extreme violence, prohibited content, etc.)",
+      "2": "No plagiarism: you must own the rights to your creations",
+      "3": "Respect other creators and readers",
+      "4": "No spam or misleading content",
+      "5": "Follow the platform guidelines"
+    },
+    "notice": "By clicking \"I accept\", you confirm that you have read and accepted these rules. Any content that does not comply may be removed without notice.",
+    "acceptButton": "I accept"
+  },
+   "library": {
+    "loading": "Loading...",
+    "title": "My Library",
+    "empty": "No manga added"
+  },
+  "adminDashboard": {
+    "title": "Dashboard",
+    "users": "Users",
+    "selfPublished": "Self-Published",
+    "pending": "Pending"
   }
-  
+
 }

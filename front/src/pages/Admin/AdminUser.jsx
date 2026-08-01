@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     getAllUsers,
     createUserByAdmin,
     updateUserByAdmin,
-    deleteUserByAdmin
+    deleteUserByAdmin,
 } from "../../api/adminuser.js";
 
 export default function AdminUser() {
+    const { t } = useTranslation();
+
     const [users, setUsers] = useState([]);
     const [search, setSearch] = useState("");
 
@@ -20,7 +23,7 @@ export default function AdminUser() {
         username: "",
         email: "",
         role: "VIEWER",
-        password: ""
+        password: "",
     });
 
     useEffect(() => {
@@ -42,7 +45,7 @@ export default function AdminUser() {
     async function handleUpdate() {
         await updateUserByAdmin(selectedUser.id, {
             username: form.username,
-            role: form.role
+            role: form.role,
         });
 
         setShowEdit(false);
@@ -62,7 +65,7 @@ export default function AdminUser() {
         setForm({
             username: user.username,
             email: user.email,
-            role: user.role
+            role: user.role,
         });
         setShowEdit(true);
     }
@@ -82,7 +85,7 @@ export default function AdminUser() {
                 <span className="mr-2">🔍</span>
                 <input
                     type="text"
-                    placeholder="Rechercher..."
+                    placeholder={t("adminUser.searchPlaceholder")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="w-full p-2 outline-none"
@@ -90,32 +93,43 @@ export default function AdminUser() {
             </div>
 
             {filteredUsers.length === 0 && (
-                <p className="text-gray-500">Aucun utilisateur trouvé</p>
+                <p className="text-gray-500">{t("adminUser.noUserFound")}</p>
             )}
 
-            <h1 className="text-2xl font-bold mb-6">👤 Gestion des users</h1>
+            <h1 className="text-2xl font-bold mb-6">👤 {t("adminUser.title")}</h1>
 
             <button
                 onClick={() => setShowCreate(true)}
                 className="mb-4 bg-blue-500 text-white px-4 py-2 rounded"
             >
-                + Créer user
+                {t("adminUser.createButton")}
             </button>
 
             <div className="space-y-3">
-                {filteredUsers.map(user => (
-                    <div key={user.id} className="bg-white p-4 rounded shadow flex justify-between">
+                {filteredUsers.map((user) => (
+                    <div
+                        key={user.id}
+                        className="bg-white p-4 rounded shadow flex justify-between"
+                    >
                         <div>
                             <p className="font-bold">{user.username}</p>
                             <p className="text-sm text-gray-500">{user.role}</p>
                         </div>
 
                         <div className="flex gap-2">
-                            <button onClick={() => openEdit(user)} className="bg-yellow-400 px-3 py-1 rounded">
+                            <button
+                                onClick={() => openEdit(user)}
+                                className="bg-yellow-400 px-3 py-1 rounded"
+                                aria-label={t("adminUser.editAction")}
+                            >
                                 ✏️
                             </button>
 
-                            <button onClick={() => openDelete(user)} className="bg-red-500 text-white px-3 py-1 rounded">
+                            <button
+                                onClick={() => openDelete(user)}
+                                className="bg-red-500 text-white px-3 py-1 rounded"
+                                aria-label={t("adminUser.deleteAction")}
+                            >
                                 🗑
                             </button>
                         </div>
@@ -124,30 +138,45 @@ export default function AdminUser() {
             </div>
 
             {showCreate && (
-                <Modal title="Créer utilisateur" onClose={() => setShowCreate(false)}>
+                <Modal title={t("adminUser.modal.createTitle")} onClose={() => setShowCreate(false)}>
                     <Input form={form} setForm={setForm} withPassword />
-                    <button onClick={handleCreate} className="btn-green">Créer</button>
+                    <button onClick={handleCreate} className="btn-green">
+                        {t("adminUser.modal.createConfirm")}
+                    </button>
                 </Modal>
             )}
 
             {showEdit && (
-                <Modal title="Modifier utilisateur" onClose={() => setShowEdit(false)}>
+                <Modal title={t("adminUser.modal.editTitle")} onClose={() => setShowEdit(false)}>
                     <Input form={form} setForm={setForm} />
-                    <button onClick={handleUpdate} className="btn-green">Modifier</button>
+                    <button onClick={handleUpdate} className="btn-green">
+                        {t("adminUser.modal.editConfirm")}
+                    </button>
                 </Modal>
             )}
 
             {showDelete && (
-                <Modal title="Confirmer suppression" onClose={() => setShowDelete(false)}>
-                    <p>Supprimer {selectedUser?.username} ?</p>
+                <Modal
+                    title={t("adminUser.modal.deleteTitle")}
+                    onClose={() => setShowDelete(false)}
+                >
+                    <p>
+                        {t("adminUser.modal.deleteMessage", { username: selectedUser?.username })}
+                    </p>
 
                     <div className="flex justify-end gap-2">
-                        <button onClick={() => setShowDelete(false)} className="px-3 py-1 bg-gray-300 rounded">
-                            Annuler
+                        <button
+                            onClick={() => setShowDelete(false)}
+                            className="px-3 py-1 bg-gray-300 rounded"
+                        >
+                            {t("adminUser.modal.cancel")}
                         </button>
 
-                        <button onClick={handleDelete} className="px-3 py-1 bg-red-500 text-white rounded">
-                            Supprimer
+                        <button
+                            onClick={handleDelete}
+                            className="px-3 py-1 bg-red-500 text-white rounded"
+                        >
+                            {t("adminUser.modal.deleteConfirm")}
                         </button>
                     </div>
                 </Modal>
@@ -155,19 +184,23 @@ export default function AdminUser() {
         </div>
     );
 }
+
 function Input({ form, setForm, withPassword = false }) {
+    const { t } = useTranslation();
+
     return (
         <div className="space-y-3">
             <input
                 type="text"
-                placeholder="Username"
+                placeholder={t("adminUser.form.username")}
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
                 className="w-full border p-2 rounded"
             />
+
             <input
                 type="email"
-                placeholder="Email"
+                placeholder={t("adminUser.form.email")}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="w-full border p-2 rounded"
@@ -178,16 +211,14 @@ function Input({ form, setForm, withPassword = false }) {
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
                 className="w-full border p-2 rounded"
             >
-                <option value="VIEWER">viewer</option>
-                <option value="ADMIN">admin</option>
-
-
+                <option value="VIEWER">{t("adminUser.roles.viewer")}</option>
+                <option value="ADMIN">{t("adminUser.roles.admin")}</option>
             </select>
 
             {withPassword && (
                 <input
                     type="password"
-                    placeholder="Password"
+                    placeholder={t("adminUser.form.password")}
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     className="w-full border p-2 rounded"
@@ -203,7 +234,9 @@ function Modal({ children, title, onClose }) {
             <div className="bg-white p-6 rounded-xl w-80 space-y-4 shadow-xl">
                 <div className="flex justify-between items-center">
                     <h2 className="font-bold">{title}</h2>
-                    <button onClick={onClose} className="text-red-500">✖</button>
+                    <button onClick={onClose} className="text-red-500">
+                        ✖
+                    </button>
                 </div>
                 {children}
             </div>

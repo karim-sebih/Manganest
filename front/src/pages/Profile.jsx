@@ -5,21 +5,22 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 
 const profileSchema = z.object({
     username: z.string().min(1, "Le username est requis"),
     email: z.string().email("Email invalide"),
-})
-
+});
 
 export default function Profile() {
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     const queryClient = useQueryClient();
     const [isEditing, setIsEditing] = useState(false);
 
     const { data: apiResponse, isLoading, error } = useQuery({
-        queryKey: ['profile'],
+        queryKey: ["profile"],
         queryFn: getProfile,
         staleTime: 5 * 60 * 1000,
     });
@@ -30,29 +31,25 @@ export default function Profile() {
         register,
         handleSubmit,
         formState: { errors },
-        reset
+        reset,
     } = useForm({
         resolver: zodResolver(profileSchema),
         defaultValues: user || {},
     });
 
     useEffect(() => {
-        if (user) {
-            reset(user);
-        }
+        if (user) reset(user);
     }, [user, reset]);
 
     const updateMutation = useMutation({
         mutationFn: (updatedData) => updateProfile(updatedData),
         onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: ['profile']
-            });
+            queryClient.invalidateQueries({ queryKey: ["profile"] });
             setIsEditing(false);
-            console.log('le profile est mis a jour')
+            console.log("le profile est mis a jour");
         },
         onError: () => {
-            console.log('erreur lors de le mis a jour ')
+            console.log("erreur lors de le mis a jour ");
         },
     });
 
@@ -60,28 +57,34 @@ export default function Profile() {
         updateMutation.mutate(data);
     };
 
-    if (isLoading) return <div className="text-center py-20 text-gray-400">Chargement...</div>;
-    if (error) return <div className="text-center py-20 text-red-500">Erreur : {error.message}</div>;
-    if (!user) return <div className="text-center py-20 text-gray-400">Profil non trouvé</div>;
+    if (isLoading)
+        return (
+            <div className="text-center py-20 text-gray-400">
+                {t("profile.loading")}
+            </div>
+        );
 
+    if (error)
+        return (
+            <div className="text-center py-20 text-red-500">
+                {t("profile.error")} : {error.message}
+            </div>
+        );
 
-
+    if (!user)
+        return (
+            <div className="text-center py-20 text-gray-400">
+                {t("profile.notFound")}
+            </div>
+        );
 
     return (
         <div className="min-h-screen bg-[#0F172A] text-white flex justify-center py-10 px-4">
-
             <div className="w-full max-w-2xl bg-[#1E293B] rounded-2xl shadow-lg p-8">
-
                 <div className="flex items-center justify-between mb-8">
-
                     <div>
-                        <h1 className="text-3xl font-bold">
-                            Mon Profil
-                        </h1>
-
-                        <p className="text-gray-400 mt-2">
-                            Gère tes informations personnelles
-                        </p>
+                        <h1 className="text-3xl font-bold">{t("profile.title")}</h1>
+                        <p className="text-gray-400 mt-2">{t("profile.subtitle")}</p>
                     </div>
 
                     {!isEditing && (
@@ -89,21 +92,16 @@ export default function Profile() {
                             onClick={() => setIsEditing(true)}
                             className="bg-blue-500 hover:bg-blue-600 transition px-5 py-2 rounded-xl font-medium"
                         >
-                            Modifier
+                            {t("profile.editButton")}
                         </button>
                     )}
                 </div>
 
                 {isEditing ? (
-
-                    <form
-                        onSubmit={handleSubmit(onSubmit)}
-                        className="space-y-6"
-                    >
-
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         <div>
                             <label className="block mb-2 text-sm text-gray-300">
-                                Username
+                                {t("profile.usernameLabel")}
                             </label>
 
                             <input
@@ -121,7 +119,7 @@ export default function Profile() {
 
                         <div>
                             <label className="block mb-2 text-sm text-gray-300">
-                                Email
+                                {t("profile.emailLabel")}
                             </label>
 
                             <input
@@ -138,15 +136,12 @@ export default function Profile() {
                         </div>
 
                         <div className="flex gap-4 pt-4">
-
                             <button
                                 type="submit"
                                 disabled={updateMutation.isPending}
                                 className="bg-green-500 hover:bg-green-600 transition px-5 py-3 rounded-xl font-medium disabled:opacity-50"
                             >
-                                {updateMutation.isPending
-                                    ? "Sauvegarde..."
-                                    : "Sauvegarder"}
+                                {updateMutation.isPending ? t("profile.saving") : t("profile.saveButton")}
                             </button>
 
                             <button
@@ -157,58 +152,35 @@ export default function Profile() {
                                 }}
                                 className="bg-gray-700 hover:bg-gray-600 transition px-5 py-3 rounded-xl font-medium"
                             >
-                                Annuler
+                                {t("profile.cancelButton")}
                             </button>
-
                         </div>
-
                     </form>
-
                 ) : (
-
                     <div className="space-y-6">
-
                         <div className="bg-[#0F172A] p-5 rounded-xl">
                             <p className="text-gray-400 text-sm mb-1">
-                                Username
+                                {t("profile.usernameLabel")}
                             </p>
-
-                            <h2 className="text-xl font-semibold">
-                                {user.username}
-                            </h2>
+                            <h2 className="text-xl font-semibold">{user.username}</h2>
                         </div>
 
                         <div className="bg-[#0F172A] p-5 rounded-xl">
                             <p className="text-gray-400 text-sm mb-1">
-                                Email
+                                {t("profile.emailLabel")}
                             </p>
-
-                            <h2 className="text-xl font-semibold">
-                                {user.email}
-                            </h2>
+                            <h2 className="text-xl font-semibold">{user.email}</h2>
                         </div>
-
                     </div>
-
                 )}
 
                 <button
-                    onClick={() => {
-
-
-
-                        navigate("/creator/rules");
-
-                    }}
+                    onClick={() => navigate("/creator/rules")}
                     className="bg-purple-500 px-5 py-3 my-3 rounded-xl"
                 >
-                    Devenir créateur
+                    {t("profile.becomeCreatorButton")}
                 </button>
-
-
-
             </div>
-
         </div>
     );
 }

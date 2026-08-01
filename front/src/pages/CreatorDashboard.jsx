@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { getSelfMangaById, GetUsersSelfManga, deleteSelfManga, updateSelfManga } from "../api/selfmanga.js";
+import { useTranslation } from "react-i18next";
+
+import {
+    getSelfMangaById,
+    GetUsersSelfManga,
+    deleteSelfManga,
+    updateSelfManga,
+} from "../api/selfmanga.js";
 import { GetChaptersByManga } from "../api/chapter.js";
 
-
 export default function CreatorDashboard() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const username = localStorage.getItem("username");
 
@@ -15,7 +22,7 @@ export default function CreatorDashboard() {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [editData, setEditData] = useState({
         title: "",
-        description: ""
+        description: "",
     });
 
     useEffect(() => {
@@ -25,7 +32,6 @@ export default function CreatorDashboard() {
 
                 const data = await GetUsersSelfManga();
                 setMangas(data || []);
-
             } catch (err) {
                 console.error(err);
             } finally {
@@ -35,7 +41,6 @@ export default function CreatorDashboard() {
 
         fetchMangas();
     }, []);
-
 
     const handleSelectManga = async (manga) => {
         try {
@@ -51,7 +56,7 @@ export default function CreatorDashboard() {
     if (loading) {
         return (
             <div className="min-h-screen bg-[#0F172A] flex items-center justify-center text-white">
-                Loading...
+                {t("creatorDashboard.loading")}
             </div>
         );
     }
@@ -60,13 +65,12 @@ export default function CreatorDashboard() {
         try {
             await deleteSelfManga(id);
 
-            setMangas(prev => prev.filter(m => m.id !== id));
+            setMangas((prev) => prev.filter((m) => m.id !== id));
 
             if (selectedManga?.id === id) {
                 setSelectedManga(null);
                 setChapters([]);
             }
-
         } catch (err) {
             console.error(err);
         }
@@ -75,21 +79,19 @@ export default function CreatorDashboard() {
     const handleEdit = (manga) => {
         setEditData({
             title: manga.title,
-            description: manga.description
+            description: manga.description,
         });
         setSelectedManga(manga);
         setIsEditOpen(true);
     };
+
     const handleUpdate = async () => {
         try {
             await updateSelfManga(selectedManga.id, editData);
 
-            // refresh UI
-            setMangas(prev =>
-                prev.map(m =>
-                    m.id === selectedManga.id
-                        ? { ...m, ...editData }
-                        : m
+            setMangas((prev) =>
+                prev.map((m) =>
+                    m.id === selectedManga.id ? { ...m, ...editData } : m
                 )
             );
 
@@ -99,44 +101,39 @@ export default function CreatorDashboard() {
         }
     };
 
-
     return (
         <div className="min-h-screen bg-[#0F172A] text-white p-10">
-
             <h1 className="text-3xl font-bold mb-10 text-center">
-                Dashboard Creator {username}
+                {t("creatorDashboard.title", { username })}
             </h1>
 
             <div className="flex gap-10">
-
                 {/* COLONNE GAUCHE / MANGAS */}
                 <div className="w-1/2 bg-[#1E293B] p-6 rounded-2xl">
-
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-semibold">
-                            Liste des mangas
+                            {t("creatorDashboard.mangaListTitle")}
                         </h2>
 
                         <button
                             onClick={() => navigate("/creator/create")}
                             className="bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded-lg"
+                            aria-label={t("creatorDashboard.addManga")}
                         >
                             ➕
                         </button>
                     </div>
 
                     {mangas.length === 0 ? (
-                        <p className="text-gray-400">
-                            Aucun manga créé
-                        </p>
+                        <p className="text-gray-400">{t("creatorDashboard.noMangas")}</p>
                     ) : (
                         <div className="space-y-3">
                             {mangas.map((manga) => (
                                 <div
                                     key={manga.id}
                                     className={`p-4 rounded-xl transition ${selectedManga?.id === manga.id
-                                        ? "bg-blue-600"
-                                        : "bg-[#0F172A]"
+                                            ? "bg-blue-600"
+                                            : "bg-[#0F172A]"
                                         }`}
                                 >
                                     <div
@@ -159,6 +156,7 @@ export default function CreatorDashboard() {
                                         <button
                                             onClick={() => handleEdit(manga)}
                                             className="text-xs bg-yellow-500 px-2 py-1 rounded"
+                                            aria-label={t("creatorDashboard.edit")}
                                         >
                                             ✏️
                                         </button>
@@ -166,94 +164,85 @@ export default function CreatorDashboard() {
                                         <button
                                             onClick={() => handleDelete(manga.id)}
                                             className="text-xs bg-red-600 px-2 py-1 rounded"
+                                            aria-label={t("creatorDashboard.delete")}
                                         >
                                             🗑️
                                         </button>
                                     </div>
                                 </div>
                             ))}
-
                         </div>
                     )}
                 </div>
 
-                {/*  COLONNE DROITE CHAPITRES */}
+                {/* COLONNE DROITE CHAPITRES */}
                 <div className="w-1/2 bg-[#1E293B] p-6 rounded-2xl">
-
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-semibold">
-                            Liste des chapitres
+                            {t("creatorDashboard.chaptersListTitle")}
                         </h2>
 
                         {selectedManga && selectedManga.status === "approved" && (
                             <button
-                                onClick={() =>
-                                    navigate(`/creator/${selectedManga.id}/create-chapter`)
-                                }
+                                onClick={() => navigate(`/creator/${selectedManga.id}/create-chapter`)}
                                 className="bg-green-600 hover:bg-green-500 px-3 py-1 rounded-lg"
+                                aria-label={t("creatorDashboard.addChapter")}
                             >
                                 ➕
                             </button>
                         )}
+
                         {selectedManga && selectedManga.status !== "approved" && (
                             <p className="text-sm text-yellow-400">
-                                Ton manga doit être approuvé pour ajouter des chapitres
+                                {t("creatorDashboard.mustBeApproved")}
                             </p>
                         )}
-
-
                     </div>
 
                     {!selectedManga ? (
-                        <p className="text-gray-400">
-                            Sélectionne un manga
-                        </p>
+                        <p className="text-gray-400">{t("creatorDashboard.selectManga")}</p>
                     ) : chapters.length === 0 ? (
-                        <p className="text-gray-400">
-                            Aucun chapitre
-                        </p>
+                        <p className="text-gray-400">{t("creatorDashboard.noChapters")}</p>
                     ) : (
                         <div className="space-y-3">
                             {chapters.map((chapter) => (
                                 <div
                                     key={chapter.id}
-                                    onClick={() => navigate(`/reader/${chapter.id}`, {
-                                        state: {
-                                            mangaId: selectedManga.id,
-                                            chapters,
-                                        }
-                                    })}
+                                    onClick={() =>
+                                        navigate(`/reader/${chapter.id}`, {
+                                            state: {
+                                                mangaId: selectedManga.id,
+                                                chapters,
+                                            },
+                                        })
+                                    }
                                     className="p-4 bg-[#0F172A] rounded-xl cursor-pointer hover:bg-[#334155]"
                                 >
                                     <p className="font-semibold">
-                                        Chapitre {chapter.chapter}
+                                        {t("creatorDashboard.chapterLabel", { number: chapter.chapter })}
                                     </p>
-                                    <p className="text-gray-400 text-sm">
-                                        {chapter.title}
-                                    </p>
+                                    <p className="text-gray-400 text-sm">{chapter.title}</p>
                                 </div>
                             ))}
                         </div>
                     )}
                 </div>
-
             </div>
+
+            {/* MODAL EDIT */}
             {isEditOpen && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
                     <div className="bg-[#1E293B] p-6 rounded-xl w-96">
-
                         <h2 className="text-lg font-bold mb-4">
-                            Modifier le manga
+                            {t("creatorDashboard.editModalTitle")}
                         </h2>
 
                         <input
                             type="text"
                             value={editData.title}
-                            onChange={(e) =>
-                                setEditData({ ...editData, title: e.target.value })
-                            }
+                            onChange={(e) => setEditData({ ...editData, title: e.target.value })}
                             className="w-full mb-3 p-2 rounded bg-[#0F172A]"
-                            placeholder="Titre"
+                            placeholder={t("creatorDashboard.titlePlaceholder")}
                         />
 
                         <textarea
@@ -262,7 +251,7 @@ export default function CreatorDashboard() {
                                 setEditData({ ...editData, description: e.target.value })
                             }
                             className="w-full mb-4 p-2 rounded bg-[#0F172A]"
-                            placeholder="Description"
+                            placeholder={t("creatorDashboard.descriptionPlaceholder")}
                         />
 
                         <div className="flex justify-end gap-2">
@@ -270,21 +259,19 @@ export default function CreatorDashboard() {
                                 onClick={() => setIsEditOpen(false)}
                                 className="px-3 py-1 bg-gray-500 rounded"
                             >
-                                Annuler
+                                {t("creatorDashboard.cancel")}
                             </button>
 
                             <button
                                 onClick={handleUpdate}
                                 className="px-3 py-1 bg-green-600 rounded"
                             >
-                                Sauvegarder
+                                {t("creatorDashboard.save")}
                             </button>
                         </div>
-
                     </div>
                 </div>
             )}
-
         </div>
     );
 }

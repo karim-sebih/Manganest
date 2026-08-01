@@ -53,7 +53,7 @@ export default function Carousel({ title, items, renderItem }) {
             >
 
                 {items.length === 0 ? (
-                    <p className="text-gray-400">Aucun contenu</p>
+                    <p className="text-gray-400">{t("carousel.noContent")}</p>
                 ) : (
                     items.map((item, index) => (
                         <div key={item.mangadex_id} className="min-w-[150px] flex-shrink-0">

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { createSelfManga } from "../api/selfmanga";
 import { CreateChapter } from "../api/chapter";
 import { CreatePages } from "../api/page";
 
 export default function CreatorManga() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
 
     const [title, setTitle] = useState("");
@@ -40,7 +42,6 @@ export default function CreatorManga() {
 
             if (pages.length > 0) {
                 const formData = new FormData();
-
                 pages.forEach((file) => {
                     formData.append("pages", file);
                 });
@@ -48,9 +49,7 @@ export default function CreatorManga() {
                 await CreatePages(chapter.id, formData);
             }
 
-
             navigate("/creator/dashboard");
-
         } catch (error) {
             console.error(error);
         } finally {
@@ -64,12 +63,12 @@ export default function CreatorManga() {
                 onSubmit={handleSubmit}
                 className="bg-[#1E293B] p-8 rounded-2xl w-full max-w-xl space-y-6"
             >
-                <h1 className="text-2xl font-bold">Créer un manga</h1>
+                <h1 className="text-2xl font-bold">{t("creatorManga.createTitle")}</h1>
 
                 {/* TITLE */}
                 <input
                     type="text"
-                    placeholder="Titre"
+                    placeholder={t("creatorManga.titlePlaceholder")}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     className="w-full p-3 rounded bg-gray-800"
@@ -78,7 +77,7 @@ export default function CreatorManga() {
 
                 {/* DESCRIPTION */}
                 <textarea
-                    placeholder="Description"
+                    placeholder={t("creatorManga.descriptionPlaceholder")}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     className="w-full p-3 rounded bg-gray-800"
@@ -87,7 +86,7 @@ export default function CreatorManga() {
 
                 {/* COVER */}
                 <div>
-                    <p className="mb-1">Cover</p>
+                    <p className="mb-1">{t("creatorManga.coverLabel")}</p>
                     <input
                         type="file"
                         accept="image/*"
@@ -98,12 +97,12 @@ export default function CreatorManga() {
                 {/* CHAPTER */}
                 <div className="border-t border-gray-700 pt-4">
                     <h2 className="text-lg font-semibold mb-2">
-                        Premier chapitre
+                        {t("creatorManga.firstChapterTitle")}
                     </h2>
 
                     <input
                         type="text"
-                        placeholder="Titre du chapitre"
+                        placeholder={t("creatorManga.chapterTitlePlaceholder")}
                         value={chapterTitle}
                         onChange={(e) => setChapterTitle(e.target.value)}
                         className="w-full p-3 rounded bg-gray-800"
@@ -112,7 +111,7 @@ export default function CreatorManga() {
 
                 {/* PAGES */}
                 <div>
-                    <p className="mb-1">Pages du chapitre</p>
+                    <p className="mb-1">{t("creatorManga.pagesLabel")}</p>
                     <input
                         type="file"
                         multiple
@@ -126,7 +125,7 @@ export default function CreatorManga() {
                     disabled={loading}
                     className="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-xl"
                 >
-                    {loading ? "Création..." : "Créer"}
+                    {loading ? t("creatorManga.creating") : t("creatorManga.createButton")}
                 </button>
             </form>
         </div>

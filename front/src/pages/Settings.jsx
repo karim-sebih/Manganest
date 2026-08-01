@@ -284,11 +284,11 @@ export default function Settings() {
                     <div className="relative bg-[#0F172A] border border-red-900 rounded-2xl p-6 w-full max-w-md shadow-2xl animate-fadeIn">
 
                         <h3 className="text-xl font-semibold text-red-500 mb-2">
-                            Supprimer le compte
+                            {t('settings.dangerZone.deleteAccountModal.title')}
                         </h3>
 
                         <p className="text-gray-400 text-sm mb-6">
-                            Cette action est irréversible. Toutes tes données seront définitivement supprimées.
+                            {t('settings.dangerZone.deleteAccountModal.description')}
                         </p>
 
                         <div className="flex justify-end gap-3">
@@ -297,7 +297,7 @@ export default function Settings() {
                                 onClick={() => setShowDeleteModal(false)}
                                 className="bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-xl text-sm transition"
                             >
-                                Annuler
+                                {t('settings.dangerZone.deleteAccountModal.cancel')}
                             </button>
 
                             <button
@@ -307,7 +307,7 @@ export default function Settings() {
                                 }}
                                 className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-xl text-sm font-medium transition shadow-lg shadow-red-500/20"
                             >
-                                Supprimer
+                                {t('settings.dangerZone.deleteAccountModal.confirm')}
                             </button>
 
                         </div>
