@@ -7,6 +7,7 @@ export default function handleLogout() {
   localStorage.removeItem("notifications");
   localStorage.removeItem("libraryLatest");
 
+
   sessionStorage.clear();
 
   window.location.href = "/auth/login";

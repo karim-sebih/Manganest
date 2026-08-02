@@ -1,7 +1,9 @@
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function Carousel({ title, items, renderItem }) {
     const scrollRef = useRef();
+    const { t } = useTranslation();
 
     const scroll = (direction) => {
         if (!scrollRef.current) return;
