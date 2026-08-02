@@ -12,19 +12,50 @@ export default function ChapterLayout() {
     const state = location.state || {};
 
     const [openSidebar, setOpenSidebar] = useState(false);
-    const [chapters, setChapters] = useState(state.chapters || null);
-    const [currentIndex, setCurrentIndex] = useState(
-        state.currentIndex ?? null
-    );
+    const [chapters, setChapters] = useState(null);
+    const [currentIndex, setCurrentIndex] = useState(null);
     const [mangaId, setMangaId] = useState(state.mangaId || null);
-    const [loading, setLoading] = useState(!state.chapters);
+    const [loading, setLoading] = useState(true);
 
+    // lock scroll sidebar
     useEffect(() => {
         document.body.style.overflow = openSidebar ? "hidden" : "auto";
     }, [openSidebar]);
 
+    // Helper : test si chapters "contiennent" un numéro utilisable
+    const chaptersHaveNumbers = (chs) => {
+        if (!Array.isArray(chs) || chs.length === 0) return false;
+        // on cherche au moins un chapitre avec attributes.chapter
+        return chs.some((c) => c?.attributes?.chapter != null);
+    };
+
+    // Init depuis state (si présent) + recalcul index
     useEffect(() => {
-        if (chapters && currentIndex !== null) return;
+        if (!state.chapters) return;
+
+        const ch = state.chapters;
+
+        setChapters(ch);
+        setMangaId(state.mangaId ?? null);
+
+        const idx = ch.findIndex((c) => c?.id === id);
+        setCurrentIndex(idx !== -1 ? idx : 0);
+
+        // si on ne trouve pas le format attendu, on force un fetch ensuite
+        if (!chaptersHaveNumbers(ch)) {
+            setLoading(true);
+        } else {
+            setLoading(false);
+        }
+    }, [state.chapters, state.mangaId, id]);
+
+    // Si pas de state.chapters OU pas de numbers => fetch feed Mangadex
+    useEffect(() => {
+        const shouldFetch =
+            !state.chapters || // pas de données
+            !chaptersHaveNumbers(state.chapters); // format incompatible
+
+        if (!shouldFetch) return;
 
         async function fetchData() {
             try {
@@ -39,7 +70,6 @@ export default function ChapterLayout() {
                     const mangaRel = data.data.relationships.find(
                         (r) => r.type === "manga"
                     );
-
                     realMangaId = mangaRel?.id;
                     setMangaId(realMangaId);
                 }
@@ -52,7 +82,7 @@ export default function ChapterLayout() {
                 const chaps = data.data;
                 setChapters(chaps);
 
-                const foundIndex = chaps.findIndex((c) => c.id === id);
+                const foundIndex = chaps.findIndex((c) => c?.id === id);
                 setCurrentIndex(foundIndex !== -1 ? foundIndex : 0);
             } catch (err) {
                 console.error("Erreur fetch chapters:", err);
@@ -62,15 +92,7 @@ export default function ChapterLayout() {
         }
 
         fetchData();
-    }, [id]);
-
-    useEffect(() => {
-        if (location.state) {
-            setChapters(location.state.chapters || null);
-            setCurrentIndex(location.state.currentIndex ?? null);
-            setMangaId(location.state.mangaId || null);
-        }
-    }, [location.state]);
+    }, [id, mangaId, state.chapters]);
 
     if (loading || !chapters || currentIndex === null) {
         return (
@@ -94,12 +116,10 @@ export default function ChapterLayout() {
 
                 <span>
                     {t("chapterLayout.chapter")}{" "}
-                    {currentChapter?.chapter ?? location.state?.chapterNumber ?? "?"}
+                    {currentChapter?.attributes?.chapter ?? "?"}
                 </span>
 
-                <button onClick={() => setOpenSidebar(!openSidebar)}>
-                    ☰
-                </button>
+                <button onClick={() => setOpenSidebar(!openSidebar)}>☰</button>
             </div>
 
             {/* OVERLAY */}
@@ -113,14 +133,12 @@ export default function ChapterLayout() {
             {/* SIDEBAR */}
             <div
                 className={`fixed top-0 right-0 h-full w-64 bg-[#020617] z-50 transform transition-transform duration-300
-                ${openSidebar ? "translate-x-0" : "translate-x-full"}`}
+          ${openSidebar ? "translate-x-0" : "translate-x-full"}`}
             >
                 <div className="p-4 pt-20">
                     <div className="flex justify-between mb-4">
                         <h2>{t("chapterLayout.chapters")}</h2>
-                        <button onClick={() => setOpenSidebar(false)}>
-                            ✕
-                        </button>
+                        <button onClick={() => setOpenSidebar(false)}>✕</button>
                     </div>
 
                     {/* NAV */}
@@ -136,6 +154,7 @@ export default function ChapterLayout() {
 
                                 setOpenSidebar(false);
                             }}
+                            className="px-3 py-2 bg-[#1E293B] rounded disabled:opacity-40"
                         >
                             {t("chapterLayout.prev")}
                         </button>
@@ -151,6 +170,7 @@ export default function ChapterLayout() {
 
                                 setOpenSidebar(false);
                             }}
+                            className="px-3 py-2 bg-[#1E293B] rounded disabled:opacity-40"
                         >
                             {t("chapterLayout.next")}
                         </button>

@@ -2,10 +2,23 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { getMangaById } from "../../api/manga.js";
 import { useTranslation } from "react-i18next";
-import { getCommentsByManga, createComment, deleteComment, updateComment } from "../../api/comments.js";
+import {
+    getCommentsByManga,
+    createComment,
+    deleteComment,
+    updateComment,
+} from "../../api/comments.js";
 import { getLikesByChapter } from "../../api/like.js";
-import { getRatingsByManga, createOrUpdateRating, deleteRating } from "../../api/rating.js";
-import { getUserLibrary, addOrUpdateEntry, deleteEntry } from "../../api/library";
+import {
+    getRatingsByManga,
+    createOrUpdateRating,
+    deleteRating,
+} from "../../api/rating.js";
+import {
+    getUserLibrary,
+    addOrUpdateEntry,
+    deleteEntry,
+} from "../../api/library";
 import { getProgress } from "../../api/progress.js";
 
 export default function MangaDetails() {
@@ -13,29 +26,31 @@ export default function MangaDetails() {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
-    //  STATES
     const [manga, setManga] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
     const [chapters, setChapters] = useState([]);
     const [likes, setLikes] = useState({});
     const [comments, setComments] = useState([]);
     const [content, setContent] = useState("");
+
     const [editingId, setEditingId] = useState(null);
     const [editContent, setEditContent] = useState("");
+
     const [rating, setRating] = useState(null);
     const [average, setAverage] = useState(0);
     const [ratingCount, setRatingCount] = useState(0);
+
     const [libraryEntry, setLibraryEntry] = useState(null);
     const [loadingLibrary, setLoadingLibrary] = useState(true);
     const [openDropdown, setOpenDropdown] = useState(false);
+
     const [progress, setProgress] = useState(null);
-
-
 
     const username = localStorage.getItem("username");
 
-    //  FETCH MANGA
+    // ====== FETCH MANGA ======
     useEffect(() => {
         async function fetchManga() {
             try {
@@ -47,7 +62,7 @@ export default function MangaDetails() {
                 const data = await getMangaById(id, [chapterLanguage]);
 
                 setManga(data.manga);
-                setChapters(data.chapters);
+                setChapters(data.chapters || []);
             } catch (err) {
                 console.error(err);
                 setError("Impossible de charger le manga");
@@ -58,10 +73,9 @@ export default function MangaDetails() {
 
         fetchManga();
         window.scrollTo(0, 0);
-
     }, [id]);
 
-    //  FETCH COMMENTS
+    // ====== FETCH COMMENTS ======
     const fetchComments = async () => {
         try {
             const data = await getCommentsByManga(id);
@@ -73,9 +87,10 @@ export default function MangaDetails() {
 
     useEffect(() => {
         fetchComments();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
-    //  ACTIONS COMMENTS
+    // ====== COMMENT ACTIONS ======
     const handleCreate = async () => {
         if (!content.trim()) return;
 
@@ -96,13 +111,12 @@ export default function MangaDetails() {
 
     const handleUpdate = async (commentId) => {
         await updateComment(commentId, editContent);
-
         setEditingId(null);
         setEditContent("");
         fetchComments();
     };
 
-    // AFFICHAGE LIKES 
+    // ====== LIKES ======
     useEffect(() => {
         async function fetchLikes() {
             try {
@@ -119,12 +133,10 @@ export default function MangaDetails() {
             }
         }
 
-        if (chapters.length > 0) {
-            fetchLikes();
-        }
+        if (chapters.length > 0) fetchLikes();
     }, [chapters]);
 
-    // RATINGS
+    // ====== RATINGS ======
     useEffect(() => {
         async function fetchRatings() {
             try {
@@ -150,7 +162,6 @@ export default function MangaDetails() {
             const data = await getRatingsByManga(id);
             setAverage(data.average);
             setRatingCount(data.count);
-
         } catch (err) {
             console.error(err);
         }
@@ -159,27 +170,18 @@ export default function MangaDetails() {
     const handleDeleteRating = async () => {
         try {
             await deleteRating(id);
+
             setRating(null);
 
             const data = await getRatingsByManga(id);
             setAverage(data.average);
             setRatingCount(data.count);
-
         } catch (err) {
             console.error(err);
         }
     };
 
-    // PROGRESS
-
-    const lastChapter = chapters?.find(
-        (c) => c.id === progress?.mangadex_chapter_id
-    );
-
-    const chapterIndex = chapters?.findIndex(
-        (c) => c.id === progress?.mangadex_chapter_id
-    );
-
+    // ====== PROGRESS ======
     useEffect(() => {
         async function fetchProgress() {
             try {
@@ -190,22 +192,16 @@ export default function MangaDetails() {
             }
         }
 
-        if (username) {
-            fetchProgress();
-        }
+        if (username) fetchProgress();
     }, [id, username]);
 
-
-
-    // LIBRARY
+    // ====== LIBRARY ENTRY ======
     useEffect(() => {
         async function fetchLibrary() {
             try {
                 const data = await getUserLibrary();
 
-                const entry = data.find(
-                    (item) => item.mangadex_id === id
-                );
+                const entry = data.find((item) => item.mangadex_id === id);
                 setLibraryEntry(entry || null);
             } catch (err) {
                 console.error(err);
@@ -217,44 +213,36 @@ export default function MangaDetails() {
         fetchLibrary();
     }, [id]);
 
-    async function handleAdd() {
+    const handleAdd = async () => {
         try {
             await addOrUpdateEntry(id, "READING");
-
-            setLibraryEntry({
-                mangadex_id: id,
-                status: "READING"
-            });
-
+            setLibraryEntry({ mangadex_id: id, status: "READING" });
         } catch (err) {
             console.error(err);
         }
-    }
+    };
 
-
-    async function handleRemove() {
+    const handleRemove = async () => {
         try {
             await deleteEntry(id);
             setLibraryEntry(null);
         } catch (err) {
             console.error(err);
         }
-    }
+    };
 
-    async function handleStatusChange(e) {
+    const handleStatusChange = async (e) => {
         const newStatus = e.target.value;
 
         try {
-            const res = await addOrUpdateEntry(id, newStatus);
-            setLibraryEntry({ ...libraryEntry, status: newStatus });
+            await addOrUpdateEntry(id, newStatus);
+            setLibraryEntry((prev) => ({ ...prev, status: newStatus }));
         } catch (err) {
             console.error(err);
         }
-    }
+    };
 
-
-
-
+    // close dropdown on outside click
     useEffect(() => {
         function handleClickOutside() {
             setOpenDropdown(false);
@@ -269,22 +257,43 @@ export default function MangaDetails() {
         };
     }, [openDropdown]);
 
+    // ====== CHAPTERS CURRENT FOR PROGRESS ======
+    const resumeChapterId = progress?.mangadex_chapter_id;
 
+    const lastChapter = chapters?.find((c) => c.id === resumeChapterId);
+    const chapterIndex = chapters?.findIndex((c) => c.id === resumeChapterId);
+
+    // ====== NAV HELPERS ======
     const handleChapterClick = (chapterId, index) => {
         navigate(`/chapter/${chapterId}`, {
             state: {
                 mangaId: id,
                 chapters,
-                currentIndex: index
-            }
+                currentIndex: index,
+            },
         });
     };
 
-    //  CONDITIONS (APRÈS LES HOOKS)
+    const handleResume = () => {
+        if (!progress || !resumeChapterId) return;
+
+        const idx = chapterIndex !== -1 ? chapterIndex : 0;
+
+        navigate(`/chapter/${resumeChapterId}`, {
+            state: {
+                mangaId: id,
+                chapters,
+                currentIndex: idx,
+                page: progress.page, // si tu l’utilises dans les enfants
+            },
+        });
+    };
+
+    // ====== CONDITIONS ======
     if (loading) {
         return (
             <div className="min-h-screen bg-[#0F172A] flex items-center justify-center text-white">
-                {t('mangaDetails.loading')}
+                {t("mangaDetails.loading")}
             </div>
         );
     }
@@ -292,20 +301,15 @@ export default function MangaDetails() {
     if (error) {
         return (
             <div className="min-h-screen bg-[#0F172A] flex items-center justify-center text-red-500">
-                {t('mangaDetails.error')}
+                {t("mangaDetails.error")}
             </div>
         );
     }
 
-    // Visuel
     return (
         <div className="min-h-screen bg-[#0F172A] text-white">
             <div className="max-w-6xl mx-auto px-4 md:px-6 py-10">
-
-
                 <div className="flex flex-col md:flex-row gap-8 md:gap-12">
-
-
                     <div className="flex flex-col">
                         <img
                             src={manga.cover}
@@ -314,30 +318,23 @@ export default function MangaDetails() {
                         />
 
                         {/* BOUTON REPRENDRE */}
-                        {progress && chapters.length > 0 && lastChapter && (
-                            <button
-                                onClick={() =>
-                                    navigate(`/chapter/${progress.mangadex_chapter_id}`, {
-                                        state: {
-                                            mangaId: id,
-                                            chapters,
-                                            currentIndex: chapterIndex !== -1 ? chapterIndex : 0,
-                                            page: progress.page,
-                                            chapterNumber: lastChapter?.chapter
-                                        }
-                                    })
-                                }
-                                className="mt-4 bg-green-600 hover:bg-green-500 px-4 py-2 rounded-xl font-semibold transition"
-                            >
-                                ▶ Reprendre chapitre {lastChapter.chapter}
-                            </button>
-                        )}
-
+                        {progress &&
+                            chapters.length > 0 &&
+                            lastChapter && (
+                                <button
+                                    onClick={handleResume}
+                                    className="mt-4 bg-green-600 hover:bg-green-500 px-4 py-2 rounded-xl font-semibold transition"
+                                >
+                                    ▶ Reprendre chapitre {lastChapter.chapter}
+                                </button>
+                            )}
                     </div>
+
                     <div className="flex-1">
                         <h1 className="text-3xl md:text-4xl font-bold mb-3 leading-tight">
                             {manga.title}
                         </h1>
+
                         <div className="mt-2">
                             <p className="text-yellow-400 font-semibold">
                                 ⭐ {average.toFixed(1)} / 10 ({ratingCount} votes)
@@ -350,8 +347,8 @@ export default function MangaDetails() {
                                             key={num}
                                             onClick={() => handleRate(num)}
                                             className={`px-2 py-1 rounded transition ${rating === num
-                                                ? "bg-yellow-500 text-black"
-                                                : "bg-gray-700 hover:bg-gray-600"
+                                                    ? "bg-yellow-500 text-black"
+                                                    : "bg-gray-700 hover:bg-gray-600"
                                                 }`}
                                         >
                                             {num}
@@ -375,15 +372,14 @@ export default function MangaDetails() {
                                 <span
                                     key={tag}
                                     className="
-        bg-blue-500/10
-        border border-blue-500/20
-        text-blue-400
-        px-3 py-1
-        rounded-full
-        text-sm
-    "
+                    bg-blue-500/10
+                    border border-blue-500/20
+                    text-blue-400
+                    px-3 py-1
+                    rounded-full
+                    text-sm
+                  "
                                 >
-
                                     {tag}
                                 </span>
                             ))}
@@ -396,56 +392,48 @@ export default function MangaDetails() {
                         <div className="mt-6 space-y-2 text-gray-400 text-sm">
                             <p>
                                 <span className="text-white font-semibold">
-                                    {t('mangaDetails.author')}
+                                    {t("mangaDetails.author")}
                                 </span>{" "}
                                 {manga.authors?.join(", ")}
                             </p>
 
                             <p>
                                 <span className="text-white font-semibold">
-                                    {t('mangaDetails.artist')}
+                                    {t("mangaDetails.artist")}
                                 </span>{" "}
                                 {manga.artists?.join(", ")}
                             </p>
 
                             <p>
                                 <span className="text-white font-semibold">
-                                    {t('mangaDetails.status')}
+                                    {t("mangaDetails.status")}
                                 </span>{" "}
                                 {manga.status}
                             </p>
                         </div>
-                        <div className="relative mt-4">
 
+                        <div className="relative mt-4">
                             {loadingLibrary ? (
                                 <p className="text-gray-400">Loading...</p>
                             ) : libraryEntry ? (
                                 <>
-                                    {/* BOUTON */}
-
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setOpenDropdown(!openDropdown);
                                         }}
-
                                         className="bg-[#1E293B] hover:bg-[#334155] px-4 py-2 rounded-lg flex items-center gap-2"
                                     >
                                         📚 {libraryEntry.status}
                                         <span>›</span>
                                     </button>
 
-                                    {/* DROPDOWN */}
                                     {openDropdown && (
                                         <div
                                             onClick={(e) => e.stopPropagation()}
                                             className="absolute mt-2 w-56 bg-[#1E293B] border border-gray-700 rounded-xl shadow-lg z-50"
                                         >
-
-
-                                            <p className="px-4 py-2 text-xs text-gray-400">
-                                                MOVE TO
-                                            </p>
+                                            <p className="px-4 py-2 text-xs text-gray-400">MOVE TO</p>
 
                                             {[
                                                 { label: "Reading", value: "READING" },
@@ -456,10 +444,14 @@ export default function MangaDetails() {
                                                 <div
                                                     key={item.value}
                                                     onClick={() => {
-                                                        handleStatusChange({ target: { value: item.value } });
+                                                        handleStatusChange({
+                                                            target: { value: item.value },
+                                                        });
                                                         setOpenDropdown(false);
                                                     }}
-                                                    className={`px-4 py-2 cursor-pointer hover:bg-[#334155] flex justify-between ${libraryEntry.status === item.value ? "text-blue-400" : ""
+                                                    className={`px-4 py-2 cursor-pointer hover:bg-[#334155] flex justify-between ${libraryEntry.status === item.value
+                                                            ? "text-blue-400"
+                                                            : ""
                                                         }`}
                                                 >
                                                     {item.label}
@@ -489,19 +481,14 @@ export default function MangaDetails() {
                                     ➕ Ajouter à ma liste
                                 </button>
                             )}
-
                         </div>
                     </div>
-
-
-
-
                 </div>
 
-                {/*  CHAPTERS */}
+                {/* CHAPTERS */}
                 <div className="mt-14">
                     <h2 className="text-3xl font-bold mb-6">
-                        {t('mangaDetails.chaptersSection')}
+                        {t("mangaDetails.chaptersSection")}
                     </h2>
 
                     <div className="space-y-3">
@@ -513,25 +500,21 @@ export default function MangaDetails() {
                             >
                                 <div>
                                     <p className="text-lg font-semibold">
-                                        {t('mangaDetails.chapterPrefix')} {chapter.chapter}
+                                        {t("mangaDetails.chapterPrefix")} {chapter.chapter}
                                     </p>
 
-                                    <p className="text-gray-400">
-                                        {chapter.title}
-                                    </p>
+                                    <p className="text-gray-400">{chapter.title}</p>
                                 </div>
 
                                 <div className="text-blue-400 font-semibold">
                                     ❤️ {likes[chapter.id] || 0}
                                 </div>
                             </div>
-
-
                         ))}
                     </div>
                 </div>
 
-                {/* 💬 COMMENTS */}
+                {/* COMMENTS */}
                 <div className="mt-16 max-w-5xl">
                     <h2 className="text-2xl mb-4">Commentaires</h2>
 
@@ -559,7 +542,6 @@ export default function MangaDetails() {
                     <div className="flex flex-col gap-4">
                         {comments.map((comment) => (
                             <div key={comment.id} className="bg-gray-900 p-4 rounded">
-
                                 <p className="text-sm text-gray-400 mb-1">
                                     {comment.User?.username || "Utilisateur inconnu"}
                                 </p>
@@ -603,12 +585,10 @@ export default function MangaDetails() {
                                         </button>
                                     </div>
                                 )}
-
                             </div>
                         ))}
                     </div>
                 </div>
-
             </div>
         </div>
     );
